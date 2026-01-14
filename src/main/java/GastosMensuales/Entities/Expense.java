@@ -1,22 +1,28 @@
 package GastosMensuales.Entities;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+import lombok.EqualsAndHashCode;
+import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
+
 
 @Entity
-@Table(name = "Expenses")
-@Data
-@AllArgsConstructor
+@Table(name = "expenses")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "payment_type", discriminatorType = DiscriminatorType.STRING)
+@Getter
+@Setter
+@ToString
+@EqualsAndHashCode
 @NoArgsConstructor
-@Builder
-public class Expense {
+@SuperBuilder
+public abstract class Expense {
     @Id
     @GeneratedValue(generator = "UUID")
     @GenericGenerator(name = "UUID", strategy = "org.hibernate.id.UUIDGenerator")
@@ -29,20 +35,15 @@ public class Expense {
     private String description;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, name = "payment_method")
-    private PaymentMethod paymentMethod;
-
-    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Coin currency;
-
-    private Integer installments = 1;
 
     @Column(nullable = false)
     private Double amount;
 
     @Column(nullable = false, name = "expense_date")
     private LocalDateTime expenseDate;
+
 
     @PrePersist
     public void setDefaultValues() {
